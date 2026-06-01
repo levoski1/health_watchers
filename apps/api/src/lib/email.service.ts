@@ -257,6 +257,32 @@ export function sendInvoiceEmail(
   enqueue(to, subject, text, html);
 }
 
+/** Encounter summary email sent to patient when a patient-friendly summary is generated */
+export function sendEncounterSummaryEmail(
+  to: string,
+  patientName: string,
+  encounter: { chiefComplaint: string; summary: string; encounterId: string; date: Date },
+  language?: string
+): void {
+  const encounterUrl = `${APP_BASE_URL()}/portal/encounters`;
+  const isFrench = resolveLanguage(language) === 'fr';
+  const dateStr = encounter.date.toLocaleDateString(isFrench ? 'fr-FR' : 'en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  });
+  const subject = isFrench
+    ? 'Résumé de votre consultation — Health Watchers'
+    : 'Your Visit Summary — Health Watchers';
+  const text = isFrench
+    ? `Bonjour ${patientName},\n\nVoici le résumé de votre consultation du ${dateStr} :\n\n${encounter.chiefComplaint}\n\n${encounter.summary}\n\nConsultez votre historique complet : ${encounterUrl}`
+    : `Hi ${patientName},\n\nHere is a summary of your visit on ${dateStr}:\n\n${encounter.chiefComplaint}\n\n${encounter.summary}\n\nView your full encounter history: ${encounterUrl}`;
+  const html = isFrench
+    ? `<h3>Résumé de votre consultation</h3><p>Bonjour <strong>${patientName}</strong>,</p><p>Voici le résumé de votre consultation du <strong>${dateStr}</strong> :</p><blockquote style="border-left:3px solid #3b82f6;padding-left:12px;color:#374151">${encounter.summary}</blockquote><p style="font-size:12px;color:#9ca3af">Ce résumé est généré par IA à titre informatif uniquement.</p><p><a href="${encounterUrl}">Voir mon historique de consultations</a></p>`
+    : `<h3>Your Visit Summary</h3><p>Hi <strong>${patientName}</strong>,</p><p>Here is a summary of your visit on <strong>${dateStr}</strong>:</p><blockquote style="border-left:3px solid #3b82f6;padding-left:12px;color:#374151">${encounter.summary}</blockquote><p style="font-size:12px;color:#9ca3af">This summary is AI-generated for informational purposes only.</p><p><a href="${encounterUrl}">View My Encounter History</a></p>`;
+  enqueue(to, subject, text, html);
+}
+
 /** Referral notification sent to receiving clinic admin */
 export function sendReferralNotificationEmail(
   to: string,
@@ -508,6 +534,27 @@ export function sendOutcomeNotificationEmail(
   const html = isFrench
     ? `<h3>Résultat de l'orientation enregistré</h3><p>Bonjour <strong>${doctorName}</strong>,</p><p>Un résultat d'orientation a été enregistré pour l'une de vos orientations.</p><table style="border-collapse:collapse;width:100%;margin:16px 0"><tr><td style="padding:8px;font-weight:bold">Résultat</td><td style="padding:8px">${outcomeLabel}</td></tr><tr style="background:#f9fafb"><td style="padding:8px;font-weight:bold">ID de l'orientation</td><td style="padding:8px;font-family:monospace;font-size:12px">${data.referralId}</td></tr></table><p><a href="${referralUrl}">Voir les détails de l'orientation</a></p>`
     : `<h3>Referral Outcome Recorded</h3><p>Hello <strong>${doctorName}</strong>,</p><p>A referral outcome has been recorded for one of your referrals.</p><table style="border-collapse:collapse;width:100%;margin:16px 0"><tr><td style="padding:8px;font-weight:bold">Outcome</td><td style="padding:8px">${outcomeLabel}</td></tr><tr style="background:#f9fafb"><td style="padding:8px;font-weight:bold">Referral ID</td><td style="padding:8px;font-family:monospace;font-size:12px">${data.referralId}</td></tr></table><p><a href="${referralUrl}">View Referral Details</a></p>`;
+  enqueue(to, subject, text, html);
+}
+
+/** Keypair rotation notification sent to clinic admin after successful rotation */
+export function sendKeypairRotationEmail(
+  to: string,
+  clinicName: string,
+  newPublicKey: string,
+  keyVersion: number,
+  language?: string,
+): void {
+  const isFrench = resolveLanguage(language) === 'fr';
+  const subject = isFrench
+    ? `Rotation des clés Stellar effectuée — ${clinicName}`
+    : `Stellar Keypair Rotated — ${clinicName}`;
+  const text = isFrench
+    ? `La rotation des clés Stellar de votre clinique a été effectuée avec succès.\n\nNouvelle clé publique : ${newPublicKey}\nVersion : ${keyVersion}\n\nSi vous n'avez pas initié cette action, contactez le support immédiatement.`
+    : `Your clinic's Stellar keypair has been successfully rotated.\n\nNew public key: ${newPublicKey}\nKey version: ${keyVersion}\n\nIf you did not initiate this action, please contact support immediately.`;
+  const html = isFrench
+    ? `<h3>Rotation des clés Stellar effectuée — ${clinicName}</h3><p>La rotation des clés Stellar de votre clinique a été effectuée avec succès.</p><table style="border-collapse:collapse;width:100%;margin:16px 0"><tr><td style="padding:8px;font-weight:bold">Nouvelle clé publique</td><td style="padding:8px;font-family:monospace;font-size:12px">${newPublicKey}</td></tr><tr style="background:#f9fafb"><td style="padding:8px;font-weight:bold">Version</td><td style="padding:8px">${keyVersion}</td></tr></table><p style="color:#dc2626"><strong>Si vous n'avez pas initié cette action, contactez le support immédiatement.</strong></p>`
+    : `<h3>Stellar Keypair Rotated — ${clinicName}</h3><p>Your clinic's Stellar keypair has been successfully rotated.</p><table style="border-collapse:collapse;width:100%;margin:16px 0"><tr><td style="padding:8px;font-weight:bold">New Public Key</td><td style="padding:8px;font-family:monospace;font-size:12px">${newPublicKey}</td></tr><tr style="background:#f9fafb"><td style="padding:8px;font-weight:bold">Key Version</td><td style="padding:8px">${keyVersion}</td></tr></table><p style="color:#dc2626"><strong>If you did not initiate this action, please contact support immediately.</strong></p>`;
   enqueue(to, subject, text, html);
 }
 
